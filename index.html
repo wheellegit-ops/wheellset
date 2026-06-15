@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Color Dice Clone</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: sans-serif;
+  height: 100vh;
+  overflow: hidden;
+  transition: 0.5s;
+}
+
+/* THEMES */
+body.orange { background: linear-gradient(135deg, #5a0f4d, #ff8a00); }
+body.dark { background: linear-gradient(135deg, #0f0f0f, #1c1c1c); }
+body.blue { background: linear-gradient(135deg, #0f1f5a, #00c6ff); }
+
+/* CARD */
+.card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 420px;
+  background: rgba(255,255,255,0.08);
+  backdrop-filter: blur(10px);
+  border-radius: 16px;
+  padding: 20px;
+  color: white;
+  text-align: center;
+}
+
+/* DICE */
+.dice-container {
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  margin: 20px 0;
+}
+
+.dice {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+}
+
+/* 🎬 APPEAR */
+@keyframes appearDice {
+  0% { transform: translateY(40px) scale(0.5); opacity:0; filter:brightness(2);}
+  100% { transform: translateY(0) scale(1); opacity:1; filter:brightness(1);}
+}
+
+/* ⚡ MEGA */
+@keyframes megaAnim {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.6); filter: brightness(3); }
+  100% { transform: scale(1); }
+}
+
+@keyframes shake {
+  0% { transform: translate(0,0); }
+  25% { transform: translate(6px,-6px); }
+  50% { transform: translate(-6px,6px); }
+  75% { transform: translate(6px,6px); }
+  100% { transform: translate(0,0); }
+}
+
+body.shake { animation: shake 0.3s; }
+
+/* BUTTONS */
+button {
+  border: none;
+  border-radius: 10px;
+  padding: 12px;
+  width: 100%;
+  margin-top: 10px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.roll { background: linear-gradient(to right, orange, red); color: white; }
+.mega { background: purple; color: white; }
+
+/* THEMES BUTTONS */
+.theme-box {
+  position: absolute;
+  top: 70px;
+  left: 20px;
+}
+.theme-box button { width: 40px; margin-bottom: 5px; }
+
+/* PANEL */
+.panel {
+  position: absolute;
+  top: 0;
+  left: -260px;
+  width: 260px;
+  height: 100%;
+  background: #111;
+  color: white;
+  padding: 20px;
+  transition: 0.3s;
+}
+.panel.open { left: 0; }
+
+.view-btn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+}
+
+/* 🔐 MINI ADMIN */
+#adminPanel {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  background: rgba(0,0,0,0.6);
+  padding: 10px;
+  border-radius: 10px;
+  display: none;
+  font-size: 12px;
+}
+
+#adminPanel label {
+  display: block;
+}
+</style>
+</head>
+
+<body>
+
+<button class="view-btn" onclick="togglePanel()">View</button>
+
+<div class="theme-box">
+  <button onclick="setTheme('orange')">🟠</button>
+  <button onclick="setTheme('dark')">🌙</button>
+  <button onclick="setTheme('blue')">🔵</button>
+</div>
+
+<div class="panel" id="panel">
+  <h3>Control Panel</h3>
+
+  <label>Dice count</label>
+  <input type="range" min="1" max="10" value="6" id="count">
+
+  <label>Glow</label>
+  <input type="range" min="0" max="30" value="10" id="glow">
+</div>
+
+<div class="card">
+  <h2>ROLL COLOR DICE</h2>
+  <div class="dice-container" id="dice"></div>
+
+  <button class="roll" onclick="roll()">ROLL AGAIN</button>
+  <button class="mega" onclick="megaRoll()">⚡ MEGA ROLL ⚡</button>
+</div>
+
+<!-- 🔐 MINI ADMIN -->
+<div id="adminPanel">
+  <b>Colors</b>
+  <label><input type="checkbox" value="red" checked> Red</label>
+  <label><input type="checkbox" value="orange" checked> Orange</label>
+  <label><input type="checkbox" value="yellow" checked> Yellow</label>
+  <label><input type="checkbox" value="green" checked> Green</label>
+  <label><input type="checkbox" value="blue" checked> Blue</label>
+  <label><input type="checkbox" value="purple" checked> Purple</label>
+</div>
+
+<script>
+const allColors = ["red","orange","yellow","green","blue","purple"];
+
+/* 🎲 */
+function getSelectedColors() {
+  const checkboxes = document.querySelectorAll("#adminPanel input");
+  let selected = [];
+
+  checkboxes.forEach(cb => {
+    if (cb.checked) selected.push(cb.value);
+  });
+
+  return selected.length ? selected : allColors;
+}
+
+function createDice(animated=false) {
+  const container = document.getElementById("dice");
+  container.innerHTML = "";
+
+  const count = document.getElementById("count").value;
+  const glow = document.getElementById("glow").value;
+
+  const colors = getSelectedColors();
+
+  for (let i = 0; i < count; i++) {
+    const d = document.createElement("div");
+    d.className = "dice";
+
+    const color = colors[Math.floor(Math.random()*colors.length)];
+    d.style.background = color;
+    d.style.boxShadow = `0 0 ${glow}px ${color}`;
+
+    if(animated){
+      d.style.opacity="0";
+      setTimeout(()=>{
+        d.style.animation="appearDice 0.4s ease";
+        d.style.opacity="1";
+      }, i*120);
+    }
+
+    container.appendChild(d);
+  }
+}
+
+/* 🎬 */
+function roll() {
+  createDice(true);
+}
+
+/* ⚡ */
+function megaRoll() {
+  document.body.classList.add("shake");
+
+  let times = 12;
+  let interval = setInterval(()=>{
+    createDice();
+
+    document.querySelectorAll(".dice").forEach(d=>{
+      d.style.animation="megaAnim 0.3s";
+      setTimeout(()=>d.style.animation="",300);
+    });
+
+    times--;
+    if(times<=0){
+      clearInterval(interval);
+      document.body.classList.remove("shake");
+    }
+  },80);
+}
+
+/* PANEL */
+function togglePanel() {
+  document.getElementById("panel").classList.toggle("open");
+}
+
+/* THEMES */
+function setTheme(theme){
+  document.body.className="";
+  document.body.classList.add(theme);
+  localStorage.setItem("theme",theme);
+}
+
+/* 🔐 ADMIN Q */
+document.addEventListener("keydown",(e)=>{
+  if(e.key.toLowerCase()==="q"){
+    const p=document.getElementById("adminPanel");
+    p.style.display = p.style.display==="none"?"block":"none";
+  }
+});
+
+/* INIT */
+const savedTheme=localStorage.getItem("theme")||"orange";
+document.body.classList.add(savedTheme);
+
+createDice();
+</script>
+
+</body>
+</html>
